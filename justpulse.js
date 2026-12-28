@@ -15,6 +15,7 @@ window.currency = '₽';
 window.defaultPaymentAmount = 100;
 window.zeroToFree = true;
 window.hideServerSelector = true;
+window.hideFavorites = true;
 window.oldDesignDropdownProduct = true;
 
 if(!demo){
@@ -331,7 +332,10 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
  function setupBenefits(){
    for(const row of all(rowSelector)){
      const details=$('.tooltiptext1',row);
-     const action=row.matches('[data-jr-open],[onclick],[href]:not([href="#"]):not([href=""])');
+     // В Dominator подсказки оформлены как ссылки-заглушки.
+     const href=(row.getAttribute('href')||'').trim();
+     if(/^(?:#|javascript:\s*(?:void\s*\(\s*0\s*\))?\s*;?)$/i.test(href))row.removeAttribute('href');
+     const action=row.matches('[data-jr-open],[onclick]')||!!row.getAttribute('href')?.trim();
      if(action){
        row.classList.add('jr-action');
        if(!row.matches('[href]')){row.tabIndex=0;row.setAttribute('role','button')}
@@ -417,6 +421,7 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
    }
    const profile=$('.PlayerMenu-module__profileLink',h);
    const player=profile&&window.getState?.()?.player?.player;
+   if(profile?.querySelector('img'))profile.classList.add('PlayerMenu-module__avatar');
    if(player?.avatar&&/^https?:\/\//i.test(player.avatar)&&!profile.querySelector('img')){
      const img=make('img');img.src=player.avatar;img.alt=player.username||'Профиль';profile.classList.add('PlayerMenu-module__avatar');profile.replaceChildren(img)
    }
@@ -430,11 +435,95 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
    }
    replaceText($('.ProfileNav-module__logOut'),'Выйти из аккаунта')
  }
+ // В некоторых версиях GameStores в окне пополнения есть дополнительная обёртка.
+ function styleBalance(){
+   for(const form of all('.PlayerBalanceModal-module__form')){
+     let modal=form.closest('.ModalLayout-module__modal')||form.closest('.PlayerBalanceModal-module__wrapper,[role=dialog]');
+     if(!modal){
+       for(let p=form.parentElement;p&&p!==document.body&&p.tagName!=='MAIN';p=p.parentElement){
+         if($('.PlayerBalanceModal-module__footer',p)&&$('.PlayerBalanceModal-module__header',p)){modal=p;break}
+       }
+     }
+     if(!modal)continue;
+     modal.classList.add('jr-balance');
+     const footer=$('.PlayerBalanceModal-module__footer',modal)||$('.boxFooter',modal);
+     const title=$('.PlayerBalanceModal-module__header',modal)||$('.boxHeader',modal);
+     title?.classList.add('jr-balance-title');
+     const body=form.closest('.boxBody,.PlayerBalanceModal-module__body')||form.parentElement;
+     if(body&&body!==modal&&modal.contains(body))body.classList.add('jr-balance-body');
+     if(!footer)continue;
+     footer.classList.add('jr-balance-footer');
+     const buttons=all('button,.Button-module__btn,[role=button]',footer);
+     if(buttons.length===2){
+       let pair=buttons[0].parentElement;
+       while(pair!==footer&&!pair.contains(buttons[1]))pair=pair.parentElement;
+       pair.classList.add('jr-balance-buttons')
+     }
+   }
+ }
+ // В разных локалях детализация цены получает разные подписи. Скрываем
+ // только переключатель и расшифровку, не меняя цену, скидку и расчёт заказа.
+ const detailLabel=/^(?:подробнее|показать подробности|детали|свернуть|скрыть|show details|more details|details|collapse|hide details|show less|детальніше|згорнути)$/i;
+ const priceLabel=/(?:цена|ціна|price|cost|стоимость|\d\s*(?:₽|руб\.?|RUB|₴|USD|EUR|€|\$))/i;
+ const detailLines=/(?:без скидок|без знижок|без скидки|скидка на товар|without discounts?|before discounts?|product discount|original price)/i;
+ const summary=/(?:к оплате|экономия|до сплати|to pay|you save|savings|total|скидка на товар|product discount)/i;
+ const cleanText=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+ const notPrice='.productModalDescription,.productModalGiveText,.boxFooter,.dropDownList,.container-oplata,.productModalImg,.productModalProductAvailability';
+ function hideBreakdown(){
+   for(const modal of all('[data-modalproductid],.ModalLayout-module__modal:has(.ProductModal-module__form)')){
+     const area=$('.boxBody',modal)||modal;
+     const safe=el=>!el.closest(notPrice)&&!el.querySelector(notPrice+',input,select,textarea');
+     for(const node of all('button,[role=button],a,span,div,summary,small,label',area)){
+       if(node.closest(notPrice)||node===area||node.classList.contains('jr-price-detail'))continue;
+       const text=cleanText(node);
+       if(text.length>44||!detailLabel.test(text||node.getAttribute('aria-label')||''))continue;
+       let btn=node.closest('button,[role=button],summary,a')||node;
+       if(!safe(btn)||priceLabel.test(cleanText(btn)))continue;
+       while(btn.parentElement!==area&&btn.parentElement&&cleanText(btn.parentElement)===text&&safe(btn.parentElement))btn=btn.parentElement;
+       let near=btn.parentElement;
+       for(let i=0;i<4&&near&&near!==area&&!priceLabel.test(cleanText(near));i++)near=near.parentElement;
+       if(!near)continue;
+       if(near===area){
+         // Редкий вариант с ценой и переключателем в соседних элементах.
+         const prev=btn.previousElementSibling;
+         if(!prev||!safe(prev)||!priceLabel.test(cleanText(prev)))continue
+       }else if(!priceLabel.test(cleanText(near)))continue;
+       btn.classList.add('jr-price-detail');
+       const id=btn.getAttribute('aria-controls')||node.getAttribute('aria-controls');
+       const panel=id&&document.getElementById(id);
+       if(panel&&area.contains(panel)&&!panel.contains(btn)&&safe(panel))panel.classList.add('jr-price-detail');
+     }
+     // Если окно уже открыто, убираем только таблицу с разбивкой.
+     for(const part of all('div,section,ul,table,dl,aside',area)){
+       if(part.closest(notPrice+',.jr-price-detail')||!safe(part))continue;
+       const text=cleanText(part);
+       if(!detailLines.test(text)||!summary.test(text)||detailLabel.test(text))continue;
+       if(/(?:цена|ціна|price)\s*[:\s]*[\d₽$]/i.test(text)&&!detailLines.test(text.slice(0,20)))continue;
+       if(part.querySelector('.jr-price-detail,button,[role=button],summary')||/(?:подробнее|свернуть|collapse|show details)/i.test(text))continue;
+       part.classList.add('jr-price-detail')
+     }
+   }
+ }
+ const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+ function calculator(){
+   const table=document.querySelector('aside .xbox_bonus');
+   if(!table?.rows||table.nextElementSibling?.classList.contains('jrp-calc')||table.closest('.xbox')?.querySelector('.jrp-calc'))return;
+   const tiers=[...table.rows].map(tr=>[Number(tr.cells[0]?.textContent.match(/\d+/)?.[0]),Number(tr.cells[1]?.textContent.match(/(\d+)\s*%/)?.[1])]);
+   if(!tiers.length||tiers.some(t=>t.some(n=>!Number.isFinite(n)))||tiers.some(([v],i)=>i&&v<=tiers[i-1][0]))return;
+   const el=make('div','jrp-calc'), input=make('input'),out=make('output'),label=make('label','','Сумма пополнения, ₽');
+   input.type='number';input.inputMode='numeric';input.min='1';input.step='1';input.value='1000';
+   input.setAttribute('aria-label','Сумма пополнения в рублях');
+   label.append(input);out.setAttribute('aria-live','polite');el.append(label,out);table.after(el);
+   const calc=()=>{const v=input.valueAsNumber;if(!Number.isSafeInteger(v)||v<1||v>10000000){out.textContent='Укажите целую сумму от 1 до 10 000 000 ₽';return}
+   const per=tiers.filter(([min])=>v>=min).at(-1)?.[1]||0;
+   out.replaceChildren(make('small','','Бонус +'+fmt(v*per/100)),make('b','','Итого ≈ '+fmt(v+v*per/100)))};
+   input.oninput=calc;calc();
+ }
  function balance(){
    const form=$('.PlayerBalanceModal-module__form');
    if(!form||form.parentElement.querySelector('.jr-funpay'))return;
    const box=make('div','PlayerBalanceModal-module__bonus jr-funpay'),row=make('div','funpay'),a=make('a','','Пополнить баланс через FunPay');
-   a.href='https://funpay.com/users/901374/';row.append(a);box.append(row);form.before(box)
+   if(!demo)a.href='https://funpay.com/users/901374/';row.append(a);box.append(row);form.before(box)
  }
  function ready(){
    window.dispatchEvent(new CustomEvent('initState'));
@@ -450,7 +539,7 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
  }
  const registered=new WeakSet();
  function refresh(){
-   header();profile();balance();
+   header();profile();balance();styleBalance();calculator();hideBreakdown();
    const grid=$('.Products-module__wrapper');
    if(grid)for(const [i,el] of all('.Product-module__wrapper',grid).entries()){
      if(registered.has(el))continue;registered.add(el);
@@ -462,7 +551,7 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
  let frame;
  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})}
  const observe=()=>{
-   new MutationObserver(rs=>{if(rs.some(r=>r.addedNodes.length&&!r.target.closest?.('.jr-sheet,.jrp-hearts,.jrp-calc,.jrp-dialog')))schedule()}).observe(document.documentElement,{childList:true,subtree:true});
+   new MutationObserver(rs=>{if(rs.some(r=>(r.addedNodes.length||r.type==='characterData')&&!r.target.parentElement?.closest?.('.jrp-calc')&&!r.target.closest?.('.jr-sheet,.jrp-calc')))schedule()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
    schedule()
  };
  if(document.documentElement)observe();else document.addEventListener('DOMContentLoaded',observe,{once:true});
@@ -478,142 +567,4 @@ pages.wipeModal.content=pages.wipeModal.content.replace("${kitItemsHtml}",kitIte
      card.style.setProperty('--jr-hx',(ev.clientX-b.left)+'px');card.style.setProperty('--jr-hy',(ev.clientY-b.top)+'px');
    })
  },{passive:true});
-})();
-
-;/* JustRust Plus. Отдельное улучшение витрины. Не обращается к API, не оформляет заказов. */
-(() => {
- 'use strict';
- if (window.__jrPlus) return;
- window.__jrPlus = true;
- const key='just-rust.saved-products.v1';
- let fav=new Set();
- try { const a=JSON.parse(localStorage.getItem(key)); if (Array.isArray(a)) fav=new Set(a.filter(x=>typeof x==='string')); } catch {}
- const make=(tag,cls,txt)=>{const el=document.createElement(tag); el.className=cls||''; if(txt!=null)el.textContent=txt; if(tag==='button')el.type='button';return el};
- const icon=k=>{
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-   const p=document.createElementNS(svg.namespaceURI,'path');
-   p.setAttribute('d',({heart:'M12 21 3.8 13A5.7 5.7 0 1 1 12 5a5.7 5.7 0 1 1 8.2 8Z',bars:'M4 20V10m8 10V4m8 16v-7',close:'M5 5l14 14M19 5 5 19'})[k]);
-   svg.append(p);return svg
- };
- const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
- const cardSelector='.Product-module__wrapper';
- const describe=el=>{
-   const name=el.querySelector('.Product-module__name')?.textContent.trim()||'';
-   const raw=el.querySelector('.Product-module__price > span:not(.Product-module__oldPrice)')?.textContent;
-   const val=parseFloat((raw||'').replace(/\s/g,'').replace(',','.'));
-   const old=parseFloat((el.querySelector('.Product-module__oldPrice')?.textContent||'').replace(/\s/g,'').replace(',','.'));
-   return {el,name,val,old,id:el.dataset.productid||name,img:el.querySelector('.Product-module__img')?.src}
- };
- let grid=null,bar,hearts,empty,sort,only,compare,amount,ro,onlyFav=false,placeFrame,dialog;
- let list=[],shown=[];
- const place=()=>{
-   cancelAnimationFrame(placeFrame);
-   placeFrame=requestAnimationFrame(()=>{
-     if(!hearts?.isConnected)return;
-     const r=hearts.getBoundingClientRect();
-     const dims=shown.map(x=>x.el.getBoundingClientRect());
-     shown.forEach((x,i)=>{
-       const d=dims[i]; x.btn.hidden=!d.width||!d.height;
-       x.btn.style.left=(d.right-r.left-42)+'px';x.btn.style.top=(d.top-r.top+7)+'px'
-     });
-   });
- };
- function toggle(x){
-   if(fav.has(x.id))fav.delete(x.id);else fav.add(x.id);
-   try{localStorage.setItem(key,JSON.stringify([...fav]))}catch{}
-   update();
- }
- function update(){
-   only.setAttribute('aria-pressed',String(onlyFav));
-   amount.textContent=String(list.filter(x=>fav.has(x.id)).length);
-   shown=[];
-   for (const x of list){
-     const saved=fav.has(x.id);
-     x.btn.setAttribute('aria-pressed',String(saved));
-     x.btn.setAttribute('aria-label',(saved?'Убрать из избранного · ':'В избранное · ')+x.name);
-     const vis=!onlyFav||saved;
-     x.el.classList.toggle('jrp-out',!vis);x.btn.hidden=!vis;
-     if(vis)shown.push(x);
-     if(!sort.value)x.el.style.removeProperty('--jrp-order');
-   }
-   if(sort.value) {
-     shown.sort((a,b)=>sort.value==='desc'?b.val-a.val:a.val-b.val);
-     shown.forEach((x,i)=>x.el.style.setProperty('--jrp-order',String(i+1)));
-   }
-   grid.classList.toggle('jrp-ordered',!!sort.value);
-   empty.hidden=shown.length>0||!list.length;
-   empty.firstChild.textContent='В этом разделе пока нет избранного.';
-   place()
- }
- function comparePrices(){
-   const rows=list.filter(x=>/^(vip|premium|just|dominator)$/i.test(x.name)&&Number.isFinite(x.val)).sort((a,b)=>a.val-b.val);
-   if(rows.length<2)return;
-   dialog?.remove();dialog=make('dialog','jrp-dialog');dialog.setAttribute('aria-label','Сравнение цен');
-   const close=make('button','jrp-close');close.append(icon('close'));close.setAttribute('aria-label','Закрыть');close.onclick=()=>dialog.close();
-   dialog.append(close,make('h2','','Цены на привилегии'),make('p','','Разница рассчитана от самой доступной привилегии в разделе.'));
-   const box=make('div','jrp-rows');
-   for(const x of rows){
-     const row=make('div','jrp-row'),pic=make('img'),info=make('div'),col=make('div');
-     if(x.img)pic.src=x.img;pic.alt='';
-     const line=make('div','jrp-line'),fill=make('i');fill.style.width=Math.max(0,100*x.val/Math.max(1,rows.at(-1).val))+'%';line.append(fill);
-     info.append(make('strong','',x.name),line);
-     col.append(make('b','',fmt(x.val)),make('small','',x.val===rows[0].val?'Минимум':'+ '+fmt(x.val-rows[0].val)));
-     row.append(pic,info,col);box.append(row)
-   }
-   dialog.append(box,make('p','','Срок действия и состав привилегии уточняйте в карточке товара.'));
-   document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-   dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}};
-   dialog.showModal();
- }
- function syncCards(){
-   const fresh=[...grid.querySelectorAll(cardSelector)].map(describe);
-   if(fresh.length===list.length&&fresh.every((x,i)=>x.el===list[i].el&&x.id===list[i].id&&x.name===list[i].name&&Object.is(x.val,list[i].val)&&x.img===list[i].img))return;
-   list=fresh;hearts.replaceChildren();
-   for (const x of list){
-     x.btn=make('button','jrp-heart');x.btn.append(icon('heart'));x.btn.onclick=()=>toggle(x);hearts.append(x.btn);
-   }
-   compare.hidden=list.filter(x=>/^(vip|premium|just|dominator)$/i.test(x.name)&&Number.isFinite(x.val)).length<2;
-   update()
- }
- function bind(el){
-   ro?.disconnect();bar?.remove();empty?.remove();hearts?.remove();list=[];shown=[];grid=el;onlyFav=false;
-   if(!el)return;
-   bar=make('div','jrp-bar');bar.setAttribute('role','group');bar.setAttribute('aria-label','Управление каталогом');
-   sort=make('select','jrp-sort');sort.setAttribute('aria-label','Порядок товаров');
-   for(const [v,t] of [['','По умолчанию'],['asc','Сначала дешевле'],['desc','Сначала дороже']])sort.add(new Option(t,v));sort.onchange=update;
-   only=make('button','jrp-only');amount=make('span','','0');only.append(icon('heart'),'Избранное ',amount);only.onclick=()=>{onlyFav=!onlyFav;update()};
-   compare=make('button','jrp-compare');compare.append(icon('bars'),'Сравнить цены');compare.onclick=comparePrices;compare.hidden=true;
-   bar.append(sort,only,compare);hearts=make('div','jrp-hearts');
-   empty=make('div','jrp-empty');empty.setAttribute('role','status');empty.hidden=true;
-   const reset=make('button','','Сбросить фильтры');reset.onclick=()=>{onlyFav=false;sort.value='';update();only.focus()};
-   empty.append(make('span'),reset);
-   grid.before(bar,empty,hearts);
-   ro=new ResizeObserver(place);ro.observe(grid);ro.observe(bar);syncCards()
- }
- function calculator(){
-   const table=document.querySelector('aside .xbox_bonus');
-   if(!table?.rows||table.nextElementSibling?.classList.contains('jrp-calc')||table.closest('.xbox')?.querySelector('.jrp-calc'))return;
-   const tiers=[...table.rows].map(tr=>[Number(tr.cells[0]?.textContent.match(/\d+/)?.[0]),Number(tr.cells[1]?.textContent.match(/(\d+)\s*%/)?.[1])]);
-   if(!tiers.length||tiers.some(t=>t.some(n=>!Number.isFinite(n)))||tiers.some(([v],i)=>i&&v<=tiers[i-1][0]))return;
-   const el=make('div','jrp-calc'), input=make('input'),out=make('output'),label=make('label','','Сумма пополнения, ₽');
-   input.type='number';input.inputMode='numeric';input.min='1';input.step='1';input.value='1000';
-   input.setAttribute('aria-label','Сумма пополнения в рублях');
-   label.append(input);out.setAttribute('aria-live','polite');el.append(label,out);table.after(el);
-   const calc=()=>{const v=input.valueAsNumber;if(!Number.isSafeInteger(v)||v<1||v>10000000){out.textContent='Укажите целую сумму от 1 до 10 000 000 ₽';return}
-   const per=tiers.filter(([min])=>v>=min).at(-1)?.[1]||0;
-   out.replaceChildren(make('small','','Бонус +'+fmt(v*per/100)),make('b','','Итого ≈ '+fmt(v+v*per/100)))};
-   input.oninput=calc;calc();
- }
- let frame;
- function refresh(){
-   const g=document.querySelector('main .Shop-module__wrapper .Products-module__wrapper');
-   if(g!==grid||g&&(!bar?.isConnected||!hearts?.isConnected))bind(g);
-   else if(g)syncCards();
-   calculator()
- }
- const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh)};
- const obs=new MutationObserver(records=>{if(records.some(r=>!r.target.parentElement?.closest('.jrp-calc,.jrp-dialog,.jrp-hearts,.jrp-bar') && !r.target.closest?.('.jrp-calc,.jrp-dialog,.jrp-hearts,.jrp-bar')))schedule()});
- obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-productid','src']});
- window.addEventListener('resize',place,{passive:true});refresh();
 })();
