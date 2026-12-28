@@ -546,54 +546,16 @@ body main .Products-module__wrapper .Product-module__wrapper:is(:hover,:focus-vi
   body main .Products-module__wrapper .Product-module__wrapper > span.Product-module__name {font-size:17px!important}
   body main .Products-module__wrapper .Product-module__wrapper > span.Product-module__price {font-size:22px!important}
 }
-.jrp-bar,.jrp-hearts,.jrp-dialog,.jrp-empty,.jrp-calc{font:500 14px/1.35 "Segoe UI",Arial,sans-serif;color:#f8f6f5;box-sizing:border-box}
-.jrp-bar *,.jrp-hearts *,.jrp-dialog *,.jrp-calc *{box-sizing:border-box}
-.jrp-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.jrp-bar svg,.jrp-hearts svg,.jrp-dialog svg{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.jrp-bar button,.jrp-bar select,.jrp-calc input,.jrp-close,.jrp-empty button{
+.jrp-calc{font:500 14px/1.35 "Segoe UI",Arial,sans-serif;color:#f8f6f5;box-sizing:border-box}
+.jrp-calc *{box-sizing:border-box}
+.jrp-calc input{
   display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;cursor:pointer;background:#191a1e;border:1px solid #36363a;color:#eeeae6;
   padding:0 13px;font:600 13px "Segoe UI",Arial,sans-serif;border-radius:11px;margin:0
 }
-.jrp-bar button[hidden],.jrp-empty[hidden],.jrp-hearts button[hidden],body main .Products-module__wrapper .Product-module__wrapper.jrp-out{display:none!important}
-.jrp-bar select{color-scheme:dark;max-width:100%}
-@media(min-width:681px){
-  .jrp-bar select{flex:1.25 1 175px;min-width:0}
-  .jrp-bar button{flex:1 1 154px}
-}
-.jrp-bar .jrp-compare,.jrp-empty button{color:#ffac59;border:1px solid #71431c;background:#2c1f15}
-.jrp-bar .jrp-only span{color:#ff9d3e}
-.jrp-bar button:hover,.jrp-bar .jrp-only[aria-pressed=true],.jrp-bar select:focus-visible,.jrp-calc input:focus{border-color:#ff9438;color:#ffa450;outline:none}
-.jrp-hearts{height:0;position:relative;overflow:visible;pointer-events:none}
-.jrp-hearts .jrp-heart,.jrp-dialog .jrp-close{width:36px;height:36px;min-height:36px;display:grid;place-items:center;position:absolute;pointer-events:auto;
-  cursor:pointer;z-index:5;padding:0;color:#fffbf6;background:#131317eb;backdrop-filter:blur(8px);border:1px solid #ffffff36;border-radius:50%}
-.jrp-heart:hover,.jrp-heart[aria-pressed=true]{color:#ff9e38!important;border-color:#ff9e38!important}
-.jrp-heart[aria-pressed=true] svg,.jrp-only[aria-pressed=true] svg{fill:currentColor}
-.jrp-empty{padding:35px 10px;text-align:center;border:1px dashed #464646;border-radius:15px}
-.jrp-empty button{margin:15px auto 0}
-body main .Products-module__wrapper.jrp-ordered .Product-module__wrapper{order:var(--jrp-order)!important}
-dialog.jrp-dialog{position:fixed;inset:0;margin:auto;padding:26px;width:min(460px,94vw);max-height:90dvh;border:1px solid #46403c;border-radius:20px;box-shadow:0 14px 80px #0008;background:radial-gradient(ellipse at 5% 0%,#362518,transparent 48%),#18191d}
-dialog.jrp-dialog::backdrop{background:#050506bf;backdrop-filter:blur(6px)}
-.jrp-dialog .jrp-close{right:14px;top:14px}
-.jrp-dialog h2{margin:0 34px 12px 0;font:700 22px/1.2 "Segoe UI",Arial,sans-serif;color:white}
-.jrp-dialog p{color:#c3bdb9;font-size:14px;line-height:1.5;margin:0}
-.jrp-row{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #ffffff15}
-.jrp-rows{margin:8px 0 18px}
-.jrp-row img{width:100%}
-.jrp-row b{color:#ffab52;font-size:18px;display:block;text-align:right}
-.jrp-row small{display:block;color:#c3bdb9;text-align:right}
-.jrp-line{background:#383739;height:5px;border-radius:5px;overflow:hidden;margin-top:8px}
-.jrp-line i{display:block;height:100%;background:linear-gradient(100deg,#ff740c,#ffbd38);border-radius:8px}
 .jrp-calc{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff26}
 .jrp-calc label{font-size:13px;color:#ccc}
 .jrp-calc input{margin:8px 0;width:100%;font-size:16px;background:#111216;cursor:text}
 .jrp-calc output>*{display:block}.jrp-calc output b{color:#ffa044;font-size:16px}
-@media(max-width:680px){
- .jrp-bar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
- .jrp-bar select,.jrp-bar button{min-width:0;min-height:40px;font-size:12px;padding:0 7px;gap:5px;width:100%}
- .jrp-bar .jrp-compare{grid-column:1/-1}
- dialog.jrp-dialog{padding:20px}
- .jrp-row{grid-template-columns:48px 1fr auto;gap:9px}
-}
 body main .Products-module__wrapper .Product-module__wrapper > .Product-module__count{inset:8px auto auto 8px!important}
 
 /* JustRust Pulse Plus · прозрачность. Настройка темы..
@@ -610,8 +572,7 @@ body .headerContainer .Header-module__wrapper,
 body main .Widgets-module__wrapper :is(.MonitoringWidget-module__body,.menubox,.xbox,.bonus-back,.DL-Social-link,.jr-help),
 body main .Shop-module__wrapper > .boxFooter,
 body main .Shop-module__wrapper .Categories-module__categories,
-body main .Products-module__wrapper .Product-module__wrapper,
-.jrp-bar :is(button,select),.jrp-empty,dialog.jrp-dialog {
+body main .Products-module__wrapper .Product-module__wrapper {
   -webkit-backdrop-filter:blur(var(--jr-glass-blur)) saturate(115%);
   backdrop-filter:blur(var(--jr-glass-blur)) saturate(115%);
 }
@@ -640,20 +601,12 @@ body .headerContainer .Header-module__wrapper {
   background:linear-gradient(110deg,rgba(35,24,17,.54),rgba(12,13,18,.53) 38%,rgba(12,13,18,.56) 82%,rgba(63,32,12,.54))!important;
   border-color:var(--jr-glass-edge)!important
 }
-body main .Shop-module__wrapper .Categories-module__categories,
-.jrp-bar select,.jrp-bar .jrp-only,.jrp-empty {
+body main .Shop-module__wrapper .Categories-module__categories {
   background:rgba(12,13,17,var(--jr-glass-controls))!important;
   border-color:var(--jr-glass-edge);--jr-muted:#f1ece7
 }
-.jrp-bar .jrp-compare,.jrp-empty button {
-  background:rgba(47,25,11,.74);border-color:#ff983d78;color:#ffc17d
-}
-.jrp-bar select option {background:#191a1e;color:white}
 .jrp-calc input {background:rgba(7,8,12,.44);border-color:var(--jr-glass-edge)}
-.jrp-hearts .jrp-heart,.jrp-dialog .jrp-close {background:rgba(12,13,16,.56)}
-.jrp-bar button:hover,.jrp-bar .jrp-only[aria-pressed=true],.jrp-bar select:focus-visible,.jrp-calc input:focus {border-color:#ff9438}
-dialog.jrp-dialog {background:radial-gradient(ellipse at 5% 0%,#82442050,transparent 48%),rgba(18,19,23,.81);border-color:var(--jr-glass-edge)}
-dialog.jrp-dialog::backdrop {background:#08090b88}
+.jrp-calc input:focus{border-color:#ff9438;color:#ffa450;outline:none}
 @media (max-width:680px) {
   :root {--jr-glass-blur:6px;--jr-glass-controls:.71;--jr-glass-widget:.64}
 }
@@ -661,7 +614,7 @@ dialog.jrp-dialog::backdrop {background:#08090b88}
   :root {--jr-glass-blur:0px}
   body .headerContainer .Header-module__wrapper,body main .Widgets-module__wrapper :is(.MonitoringWidget-module__body,.menubox,.xbox,.bonus-back,.DL-Social-link,.jr-help),
   body main .Shop-module__wrapper > .boxFooter,body main .Shop-module__wrapper .Categories-module__categories,
-  body main .Products-module__wrapper .Product-module__wrapper,.jrp-bar :is(button,select),.jrp-empty,dialog.jrp-dialog {
+  body main .Products-module__wrapper .Product-module__wrapper {
     background:#17181b!important
   }
 }
@@ -884,8 +837,6 @@ body :is(.BasketTable-module__tableLine,.HistoryTable-module__tableLine):nth-chi
 @keyframes jrSlide{from{opacity:0;translate:0 12px;scale:.99}to{opacity:1;translate:0;scale:1}}
 @keyframes jrTint{from{opacity:0}to{opacity:1}}
 @keyframes jrWaves{from{transform:translateY(-3px) scale(1.005);opacity:.72}to{transform:translateY(3px) scale(1.04);opacity:1}}
-@keyframes jrBeat{0%,100%{scale:1}36%{scale:1.28}72%{scale:.93}}
-@keyframes jrGrow{from{scale:0 1}to{scale:1}}
 @keyframes jrGlint{from{background-position:100% 50%}to{background-position:0 50%}}
 @media(prefers-reduced-motion:no-preference){
  body .bannerContainer{overflow:clip}
@@ -905,22 +856,20 @@ body :is(.BasketTable-module__tableLine,.HistoryTable-module__tableLine):nth-chi
  body main .Products-module__wrapper .Product-module__wrapper:hover::before{opacity:1}
  body main .Products-module__wrapper .Product-module__wrapper::after{transition:scale .3s var(--jr-ease);scale:.74 1}
  body main .Products-module__wrapper .Product-module__wrapper:hover::after{scale:1.15 1}
- body .jrp-rows .jrp-line i{transform-origin:left;animation:jrGrow .58s var(--jr-ease) both}
- body .jrp-heart[aria-pressed=true] svg{animation:jrBeat .32s ease-out}
- .jr-sheet[open],dialog.jrp-dialog[open],.jr-sheet .tooltiptext1,.jr-days span,.jrp-empty:not([hidden]){animation:jrSlide .28s var(--jr-ease) both}
- .jr-sheet::backdrop,dialog.jrp-dialog::backdrop,body .ModalLayout-module__modal>.boxBody{animation:jrTint .24s ease-out}
- .jr-sheet :is(.kit-item,button),.jrp-bar button,body .Button-module__btn,.jrp-heart,.DL-Social-link img,.menubox a h3{transition:translate .24s var(--jr-ease),filter .24s,background-color .2s,border-color .2s,color .2s!important}
- .jr-sheet button:active,.jrp-bar button:active,.Button-module__btn:active{scale:.97}
+ .jr-sheet[open],.jr-sheet .tooltiptext1,.jr-days span{animation:jrSlide .28s var(--jr-ease) both}
+ .jr-sheet::backdrop,body .ModalLayout-module__modal>.boxBody{animation:jrTint .24s ease-out}
+ .jr-sheet :is(.kit-item,button),body .Button-module__btn,.DL-Social-link img,.menubox a h3{transition:translate .24s var(--jr-ease),filter .24s,background-color .2s,border-color .2s,color .2s!important}
+ .jr-sheet button:active,.Button-module__btn:active{scale:.97}
  body main .Categories-module__categories button.Categories-module__category.Categories-module__active{background:linear-gradient(108deg,#ff7619 12%,#ffb024 40%,#ffda83 52%,#ff841f 76%)!important;background-size:250% 100%!important;animation:jrGlint .55s var(--jr-ease) both}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  body main .Widgets-module__wrapper .menubox a h3{transition:translate .24s var(--jr-ease),color .24s!important}
  body main .Widgets-module__wrapper .menubox a:hover h3{translate:4px 0}
- .jr-sheet .kit-item:hover,.DL-Social-link:hover img,.jrp-bar button:hover,body .Button-module__btn:enabled:hover{translate:0 -2px;filter:brightness(1.12)}
+ .jr-sheet .kit-item:hover,.DL-Social-link:hover img,body .Button-module__btn:enabled:hover{translate:0 -2px;filter:brightness(1.12)}
  body main .Products-module__wrapper .Product-module__wrapper:hover > img.Product-module__img {transform:translateY(-3px) scale(1.04)!important}
 }
 @media(prefers-reduced-motion:reduce){
- body :is(.jr-sheet,.Products-module__wrapper,.Widgets-module__wrapper,.jrp-bar,.jrp-dialog,.bannerContainer,.Header-module__wrapper) *{animation:none!important;transition:none!important}
+ body :is(.jr-sheet,.Products-module__wrapper,.Widgets-module__wrapper,.bannerContainer,.Header-module__wrapper) *{animation:none!important;transition:none!important}
 }
 /* Выбор сервера в окне набора и в окне одиночного товара */
 body .ModalLayout-module__modal :is(.ItemContent-module__label,.KitContent-module__label){display:block;font:550 13px/1.5 var(--jr-font);color:#ddd3cc;margin:10px 0 4px}
@@ -958,3 +907,64 @@ body .gs-loader__spinner{width:62px;height:62px;border:3px solid #ff991c21;borde
  body .RouletteContent-module__triangle.RouletteContent-module__top{animation:jrMarker 1.4s ease-in-out infinite alternate}
 }
 @keyframes jrMarker{to{translate:0 -4px}}
+/* Обводка окон. Списки вариантов товара могут выступать за границу карточки. */
+:root{--jr-modal-edge:#ff861c;--jr-modal-glow:0 0 0 1px #ff8e1d24,0 0 32px #ff730035,0 0 76px #ff730018,0 20px 70px #0009}
+body dialog.jr-sheet,body .ModalLayout-module__modal,body [data-modalproductid],body .jr-balance{
+  box-sizing:border-box!important;border:1px solid var(--jr-modal-edge)!important;
+  border-radius:22px!important;box-shadow:var(--jr-modal-glow)!important;background-clip:padding-box!important
+}
+body .ModalLayout-module__modal .jr-price-detail,body [data-modalproductid] .jr-price-detail{display:none!important}
+body .ModalLayout-module__modal>.boxHeader{border-radius:21px 21px 0 0!important}
+body .ModalLayout-module__modal>.boxFooter{border-radius:0 0 21px 21px!important}
+/* Аватар занимает весь круг, включая варианты со ссылкой или картинкой внутри. */
+body .Header-module__wrapper :is(.PlayerMenu-module__avatar,.PlayerMenu-module__profileLink:has(img)){
+  position:relative!important;display:block!important;box-sizing:border-box!important;
+  width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;
+  min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;
+  padding:0!important;overflow:hidden!important;border-radius:50%!important;
+  border:1px solid #ff932cbd!important;background:#181614!important;line-height:0!important
+}
+body .Header-module__wrapper :is(.PlayerMenu-module__avatar,.PlayerMenu-module__profileLink:has(img)) :is(a,picture,span:has(img),div:has(img),img){
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  object-fit:cover!important;object-position:center!important;transform:none!important;scale:none!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:inherit!important;box-sizing:border-box!important
+}
+body .Header-module__wrapper :is(.PlayerMenu-module__avatar,.PlayerMenu-module__profileLink:has(img))::before,
+body .Header-module__wrapper :is(.PlayerMenu-module__avatar,.PlayerMenu-module__profileLink:has(img))::after{content:none!important}
+/* Пополнение */
+body .jr-balance{
+  width:min(460px,calc(100vw - 24px))!important;max-width:100%!important;padding:0!important;
+  color:#fff;background:radial-gradient(ellipse at 0 0,#a75b2030,transparent 58%),#141418fa!important;
+  overflow:hidden!important;overflow:clip!important;font-family:var(--jr-font)
+}
+body .jr-balance :is(.jr-balance-title,.jr-balance-body,.jr-balance-footer){
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;
+  background:transparent!important;color:#fff;border-radius:0!important;box-shadow:none!important
+}
+body .jr-balance .jr-balance-title{
+  text-align:center;padding:18px 14px!important;font:700 19px/1.35 var(--jr-font)!important;
+  border-bottom:var(--jr-rim)!important
+}
+body .jr-balance .jr-balance-body{padding:clamp(12px,4vw,20px)!important}
+body .jr-balance .jr-balance-footer{padding:14px clamp(12px,4vw,20px)!important;border-top:var(--jr-rim)!important}
+body .jr-balance .jr-balance-footer:not(.jr-balance-buttons){display:block!important}
+body .jr-balance .jr-balance-buttons{
+  box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;align-items:stretch!important;width:100%!important;min-width:0!important
+}
+body .jr-balance .jr-balance-buttons>:not(button,.Button-module__btn){margin:0!important;min-width:0!important;width:100%!important}
+body .jr-balance .jr-balance-footer :is(button,.Button-module__btn,[role=button]){
+  margin:0!important;position:static!important;box-sizing:border-box!important;min-width:0!important;
+  width:100%!important;max-width:100%!important;padding:11px 6px!important;min-height:44px!important;height:auto!important;
+  display:flex!important;align-items:center;justify-content:center;line-height:1.35;text-align:center;
+  white-space:normal!important;overflow-wrap:anywhere;border-radius:12px!important
+}
+body .jr-balance .jr-funpay{margin:0 0 14px!important}
+body .jr-balance .jr-funpay a{margin:0;border-color:#ff972f55;background:#ff871610}
+body .jr-balance .PlayerBalanceModal-module__inputWrapper{margin-top:5px}
+@media(max-width:310px){body .jr-balance .jr-balance-buttons{grid-template-columns:minmax(0,1fr)!important}}
+body .jr-balance .PlayerBalanceModal-module__wrapper:not(.jr-balance){border-radius:inherit!important;background:transparent!important}
+body .jr-balance .PlayerBalanceModal-module__inputWrapper:focus-within{border-color:var(--jr-gold);box-shadow:0 0 0 3px #ff8c1922}
+body .jr-balance .PlayerBalanceModal-module__input:focus{outline:none!important}
+@media(max-height:540px){body .jr-balance{max-height:94dvh!important;overflow-y:auto!important;scrollbar-width:thin}}
